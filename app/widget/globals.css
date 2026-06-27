@@ -1,0 +1,106 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #f7f7f2;
+  color: #1f2933;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+body {
+  min-height: 100vh;
+}
+
+.widget-shell {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.status-panel {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #d8ddd2;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgb(31 41 51 / 8%);
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: #14b86a;
+  box-shadow: 0 0 0 6px rgb(20 184 106 / 14%);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #5f6f52;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  color: #121926;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.error {
+  margin: 10px 0 0;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.details div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dfe5d9;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+dt {
+  margin-bottom: 4px;
+  color: #667085;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+dd {
+  margin: 0;
+  color: #121926;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .widget-shell {
+    padding: 14px;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+  }
+}
