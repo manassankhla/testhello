@@ -22,6 +22,8 @@ The required pieces are:
 
 In this project, the broken state was simple: `app/mcp/route.ts`, `app/widget/page.tsx`, and related widget files were empty, so ChatGPT had no UI resource to render.
 
+One more important detail: the HTML returned by the `ui://...` resource must be renderable by itself. Do not use `<script type="module" src="/widget"></script>` if `/widget` is a Next page, because that URL returns HTML, not JavaScript. That creates a blank iframe.
+
 ## 1. Create a Next app
 
 ```powershell
@@ -74,17 +76,127 @@ function getBaseUrl(request: Request) {
   return `${url.protocol}//${url.host}`;
 }
 
-function widgetHtml(baseUrl: string) {
+function widgetHtml() {
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hello ChatGPT App</title>
-    <script type="module" src="${baseUrl}/widget"></script>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f7f7f2;
+        color: #121926;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .widget-shell {
+        display: grid;
+        gap: 16px;
+        padding: 20px;
+      }
+
+      .status-panel,
+      .details div {
+        border: 1px solid #d8ddd2;
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .status-panel {
+        display: grid;
+        gap: 6px;
+        padding: 18px;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: #5f6f52;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.2;
+      }
+
+      .details {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0;
+      }
+
+      .details div {
+        min-width: 0;
+        padding: 12px;
+      }
+
+      dt {
+        margin-bottom: 4px;
+        color: #667085;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <main class="widget-shell">
+      <section class="status-panel">
+        <p class="eyebrow">MCP UI connected</p>
+        <h1 id="message">Hello from your ChatGPT app UI</h1>
+      </section>
+
+      <dl class="details">
+        <div>
+          <dt>Template</dt>
+          <dd>ui://hello/widget.html</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd id="status">Waiting for tool result</dd>
+        </div>
+        <div>
+          <dt>Tool data</dt>
+          <dd id="generated-at"></dd>
+        </div>
+      </dl>
+    </main>
+
+    <script>
+      const messageEl = document.getElementById("message");
+      const statusEl = document.getElementById("status");
+      const generatedAtEl = document.getElementById("generated-at");
+
+      function renderToolResult(toolResult) {
+        const data = toolResult?.structuredContent ?? {};
+        messageEl.textContent = data.message ?? "Hello from your ChatGPT app UI";
+        statusEl.textContent = "Rendered in ChatGPT";
+        generatedAtEl.textContent = data.generatedAt
+          ? new Date(data.generatedAt).toLocaleString()
+          : new Date().toLocaleString();
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== window.parent) return;
+        const message = event.data;
+        if (!message || message.jsonrpc !== "2.0") return;
+        if (message.method !== "ui/notifications/tool-result") return;
+        renderToolResult(message.params);
+      });
+
+      renderToolResult({});
+    </script>
   </body>
 </html>`;
 }
@@ -141,7 +253,7 @@ function createServer(baseUrl: string) {
         {
           uri: WIDGET_URI,
           mimeType: RESOURCE_MIME_TYPE,
-          text: widgetHtml(baseUrl),
+          text: widgetHtml(),
           _meta: {
             ui: {
               csp: {
